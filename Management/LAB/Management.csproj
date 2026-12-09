@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
+    <!-- Secret VALUES are stored in the developer profile, not source control. -->
+    <UserSecretsId>lis-dt-pacs-local-ohif-dev</UserSecretsId>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PackageId>Check</PackageId>

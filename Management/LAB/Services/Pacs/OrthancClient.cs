@@ -1,4 +1,6 @@
-﻿using Management.Models.Pacs;
+using Management.Models.Pacs;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -26,6 +28,8 @@ namespace Management.Services.Pacs
     public class OrthancClient
     {
         private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
+        private readonly IHostEnvironment _environment;
 
         /*
          * PACS-XQ-PREPROD-01D-05-HOTFIX-04
@@ -38,9 +42,12 @@ namespace Management.Services.Pacs
         private readonly object _configureLock = new();
         private bool _isConfigured;
 
-        public OrthancClient(HttpClient httpClient)
+        public OrthancClient(HttpClient httpClient, IConfiguration configuration,
+                             IHostEnvironment environment)
         {
             _httpClient = httpClient;
+            _configuration = configuration;
+            _environment = environment;
         }
 
         /// <summary>
@@ -68,6 +75,10 @@ namespace Management.Services.Pacs
                 throw new Exception(
                     "BaseUrl PACS chưa được cấu hình.");
             }
+
+            // SQL PacsConfigs is data, NOT an authority to choose a network target.
+            PacsEndpointPolicy.ValidateOrthancBaseUrl(
+                _configuration, _environment, config.BaseUrl);
 
             var desiredBaseAddress =
                 new Uri(

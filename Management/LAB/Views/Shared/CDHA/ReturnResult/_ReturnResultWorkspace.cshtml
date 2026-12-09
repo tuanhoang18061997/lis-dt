@@ -1,0 +1,60 @@
+@model Management.Models.ViewModels.CDHA.CdhaReturnResultViewModel
+@{ var o = Model.Options; }
+<div class="table-responsive cdha-process-workspace cdha-returnresult-workspace">
+    <div class="left cdha-process-workspace-left">
+        <div class="list-service cdha-process-service-list">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <tbody class="tbody-service">
+                        @foreach (var item in Model.Results)
+                        {
+                            <tr class="row-service cdha-process-service-row cdha-returnresult-service-row"
+                                data-result-cdha-id="@item.Id" onclick="@o.ActionWithId("CheckedBoxOnRow", item.Id)">
+                                <td class="td-check">
+                                    <input type="checkbox" class="form-check-input @($"{o.ModulePrefix}-{o.ScreenPrefix}-chk-service")"
+                                           value="@item.Id" id="@o.Id($"service_{item.Id}")"
+                                           aria-label="Chọn dịch vụ @(item.Service?.Name)" />
+                                </td>
+                                <td class="td-name">@item.Service?.Name</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (o.EnablePacs)
+        {
+            <div class="contain-hinh cdha-process-media cdha-returnresult-media">
+                @await Html.PartialAsync("~/Views/Shared/_PacsMediaPanel.cshtml")
+            </div>
+        }
+    </div>
+    <div class="right cdha-process-workspace-right">
+        <div class="desscription cdha-process-description cdha-process-editor-card">
+            <div class="cdha-process-editor-title">MÔ TẢ CHI TIẾT</div>
+            <div class="content returnresult cdha-process-description-content">
+                <textarea id="@o.Id("description")" class="form-control textarea-desscription" placeholder="Mô tả ..." readonly="@o.IsReadOnly"></textarea>
+                <script>
+                    (function () {
+                        var id = '@o.Id("description")';
+                        if (typeof CKEDITOR === 'undefined') return;
+                        var previous = CKEDITOR.instances[id];
+                        if (previous) previous.destroy(true);
+                        var editor = CKEDITOR.replace(id, { readOnly: @o.IsReadOnly.ToString().ToLowerInvariant() });
+                        editor.on('instanceReady', function () { editor.setReadOnly(@o.IsReadOnly.ToString().ToLowerInvariant()); });
+                    })();
+                </script>
+            </div>
+        </div>
+        <div class="result-suggest cdha-process-result-suggest">
+            <div class="result cdha-process-result cdha-process-editor-card">
+                <div class="cdha-process-editor-title">KẾT LUẬN</div>
+                <textarea id="@o.Id("result")" class="form-control textarea-result" placeholder="Kết luận ..." readonly="@o.IsReadOnly"></textarea>
+            </div>
+            <div class="suggest cdha-process-suggest cdha-process-editor-card">
+                <div class="cdha-process-editor-title">ĐỀ NGHỊ</div>
+                <textarea id="@o.Id("suggest")" class="form-control textarea-suggest" placeholder="Đề nghị ..." readonly="@o.IsReadOnly"></textarea>
+            </div>
+        </div>
+    </div>
+</div>

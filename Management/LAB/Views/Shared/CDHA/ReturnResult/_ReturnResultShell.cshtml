@@ -1,0 +1,48 @@
+@model Management.Models.ViewModels.CDHA.CdhaReturnResultViewModel
+@{
+    var o = Model.Options;
+    var size = new[] { "60", "75", "90" }.Contains(o.PacsDefaultSize) ? o.PacsDefaultSize : "75";
+    ViewData["PacsModulePrefix"] = o.ModulePrefix;
+    ViewData["PacsScreenPrefix"] = o.ScreenPrefix;
+    ViewData["PacsTitle"] = o.PacsTitle;
+    ViewData["PacsDefaultSize"] = size;
+}
+<div id="pacs_shell"
+     class="pacs-shell pacs-size-@size cdha-process-shell cdha-returnresult-shell"
+     data-cdha-module="@o.ModulePrefix" data-cdha-screen="@o.ScreenPrefix">
+    <div id="pacs_main" class="pacs-main cdha-process-main">
+        <div class="@($"{o.ModulePrefix}-container") cdha-process-container cdha-returnresult-container">
+            <div class="@($"{o.ModulePrefix}-left") cdha-process-left">
+                <div class="@($"{o.ModulePrefix}-left-search") cdha-process-search">
+                    @await Html.PartialAsync("~/Views/Shared/CDHA/ReturnResult/_ReturnResultSearch.cshtml", Model)
+                </div>
+                <div id="@o.HostId("listPatient")"
+                     class="@($"{o.ModulePrefix}-left-list") cdha-process-patient-list-host">
+                    @await Html.PartialAsync("~/Views/Shared/CDHA/ReturnResult/_ReturnResultPatientList.cshtml", Model)
+                </div>
+            </div>
+            <div class="cdha-process-patient-backdrop" data-cdha-role="patient-backdrop" aria-hidden="true"></div>
+            <div class="@($"{o.ModulePrefix}-right") cdha-process-right">
+                <button type="button" class="cdha-process-patient-toggle"
+                        data-cdha-action="toggle-patient-list" aria-label="Mở danh sách bệnh nhân">
+                    <i class="bi bi-list"></i> Danh sách bệnh nhân
+                </button>
+                <div id="@o.HostId("patientInfo")" class="@($"{o.ModulePrefix}-right-info") cdha-process-patient-info-host">
+                    @await Html.PartialAsync("~/Views/Shared/CDHA/ReturnResult/_ReturnResultPatientInfo.cshtml", Model)
+                </div>
+                <div id="@o.HostId("patientService")" class="@($"{o.ModulePrefix}-right-service") cdha-process-service-host">
+                    <div id="@o.ModuleHostId("group")" class="@($"{o.ModulePrefix}-right-service-group") cdha-process-action-host cdha-returnresult-action-host">
+                        @await Html.PartialAsync("~/Views/Shared/CDHA/ReturnResult/_ReturnResultActionBar.cshtml", Model)
+                    </div>
+                    <div id="@o.ModuleHostId("gridview")" class="@($"{o.ModulePrefix}-right-service-gridview") cdha-process-workspace-host">
+                        @await Html.PartialAsync("~/Views/Shared/CDHA/ReturnResult/_ReturnResultWorkspace.cshtml", Model)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (o.EnablePacs)
+    {
+        @await Html.PartialAsync("~/Views/Shared/_PacsDock.cshtml")
+    }
+</div>

@@ -1,4 +1,4 @@
-﻿@{
+@{
     var lstresultXNs = ViewData["lstResultXNs"] as List<ResultXN>;
 }
 <div class="table-responsive">
@@ -10,6 +10,7 @@
                 <th class="th-result" scope="col">KẾT QUẢ</th>
                 <th class="th-defaultvalue" scope="col">CHỈ SỐ BÌNH THƯỜNG</th>
                 <th class="th-unit" scope="col">ĐƠN VỊ</th>
+                <th class="th-device-code-bhyt" scope="col">MÃ THIẾT BỊ BHYT</th>
                 <th class="th-validPrint" scope="col">VALID & IN</th>
             </tr>
         </thead>
@@ -64,6 +65,7 @@
                                 }
                                 <td class="td-defaultvalue">@item.TestCode.NormalResult</td>
                                 <td class="td-unit">@item.TestCode.Unit</td>
+                                <td class="td-device-code-bhyt">@item.DeviceCodeBHYT</td>
                                 <td class="td-validPrint">
                                     @{
                                         if (item.ValidPrint)
@@ -100,6 +102,7 @@
                                 }
                                 <td class="td-defaultvalue">@item.TestCode.NormalResult</td>
                                 <td class="td-unit">@item.TestCode.Unit</td>
+                                <td class="td-device-code-bhyt">@item.DeviceCodeBHYT</td>
                                 <td class="td-validPrint">
                                     @{
                                         if (item.ValidPrint)

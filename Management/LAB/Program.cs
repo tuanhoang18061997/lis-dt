@@ -14,6 +14,10 @@ using Yarp.ReverseProxy.Transforms;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Fail closed on missing or cross-environment PACS configuration.
+// Deploy IIS AppPool configuration BEFORE deploying this DLL.
+PacsEndpointPolicy.ValidateStartup(builder.Configuration, builder.Environment);
+
 QuestPDF.Settings.License = LicenseType.Community;
 QuestPDF.Settings.CheckIfAllTextGlyphsAreAvailable = false;
 QuestPDF.Settings.EnableDebugging = true;
@@ -81,7 +85,8 @@ builder.Services.AddTransient<PacsConfigBL>();
 builder.Services.AddHttpClient<OrthancClient>("pacs-orthanc")
     .ConfigurePrimaryHttpMessageHandler(sp =>
         PacsTlsHandlerFactory.Create(
-            sp.GetRequiredService<IConfiguration>()));
+            sp.GetRequiredService<IConfiguration>(),
+            sp.GetRequiredService<IHostEnvironment>()));
 builder.Services.AddTransient<PacsViewerBL>();
 builder.Services.AddTransient<PacsWorklistBL>();
 builder.Services.AddTransient<PacsStudyBL>();
@@ -120,7 +125,7 @@ builder.Services
         builder.Configuration.GetSection("ReverseProxy")
     )
     .ConfigureHttpClient((_, handler) =>
-        PacsOhifProxySecurity.ConfigureYarpTls(builder.Configuration, handler))
+        PacsOhifProxySecurity.ConfigureYarpTls(builder.Configuration, builder.Environment, handler))
     .AddTransforms(transformBuilder =>
     {
         if (!string.Equals(transformBuilder.Cluster?.ClusterId, "ohif-cluster",
@@ -132,7 +137,7 @@ builder.Services
             // Never forward the user's LIS cookies or Authorization header to PACS.
             transformContext.ProxyRequest.Headers.Remove("Cookie");
             transformContext.ProxyRequest.Headers.Authorization =
-                PacsOhifProxySecurity.BuildBasicAuthHeader(builder.Configuration);
+                PacsOhifProxySecurity.BuildAuthorizationHeader(builder.Configuration, builder.Environment);
             return ValueTask.CompletedTask;
         });
     });
@@ -158,7 +163,7 @@ builder.Services.AddHttpClient("ohif-proxy", client =>
     client.Timeout = TimeSpan.FromSeconds(120);
 })
 .ConfigurePrimaryHttpMessageHandler(sp =>
-    PacsTlsHandlerFactory.Create(sp.GetRequiredService<IConfiguration>()));
+    PacsTlsHandlerFactory.Create(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<IHostEnvironment>()));
 builder.Services.AddHostedService<MyHostedService>();
 
 builder.Services.AddHostedService<Management.BL.Pacs.PacsIisMwlSyntheticHostedService>();
@@ -371,8 +376,9 @@ app.Use(async (context, next) =>
         using var requestMessage =
             new HttpRequestMessage(HttpMethod.Get, targetPath);
         requestMessage.Headers.Authorization =
-            PacsOhifProxySecurity.BuildBasicAuthHeader(
-                context.RequestServices.GetRequiredService<IConfiguration>());
+            PacsOhifProxySecurity.BuildAuthorizationHeader(
+                context.RequestServices.GetRequiredService<IConfiguration>(),
+                context.RequestServices.GetRequiredService<IHostEnvironment>());
 
         using var responseMessage =
             await client.SendAsync(

@@ -1,0 +1,69 @@
+@model Management.Models.ViewModels.CDHA.CdhaReturnResultViewModel
+@{
+    var o = Model.Options;
+    var p = Model.PatientInfo;
+    var module = o.ModulePrefix;
+}
+<div class="@($"{module}-right-info-title") cdha-process-info-title">THÔNG TIN BỆNH NHÂN</div>
+<div class="@($"{module}-right-info-div-1") cdha-process-info-col cdha-process-info-col-1">
+    <input type="hidden" id="@o.Id("id")" value="@p?.Id" />
+    <div class="cdha-process-field-row">
+        <label class="cdha-process-field-label" for="@o.Id("patientId")">Mã bệnh nhân</label>
+        <div class="cdha-process-field-input"><input type="text" id="@o.Id("patientId")" value="@p?.PatientId" class="form-control height-28" disabled /></div>
+    </div>
+    <div class="cdha-process-field-row div-margin-top-5">
+        <label class="cdha-process-field-label" for="@o.Id("seq")">Mã bệnh phẩm</label>
+        <div class="cdha-process-field-input cdha-process-seq-sid">
+            <input type="text" id="@o.Id("seq")" value="@p?.Seq" class="form-control height-28" disabled />
+            <input type="text" id="@o.Id("sid")" value="@p?.Sid" class="form-control height-28" disabled />
+        </div>
+    </div>
+    <div class="cdha-process-field-row div-margin-top-5">
+        <label class="cdha-process-field-label" for="@o.Id("patientName")">Tên bệnh nhân</label>
+        <div class="cdha-process-field-input"><input type="text" id="@o.Id("patientName")" value="@p?.PatientName" class="form-control height-28" disabled /></div>
+    </div>
+    <div class="cdha-process-pair-row div-margin-top-5">
+        <label class="cdha-process-pair-label" for="@o.Id("age")">Ngày sinh</label>
+        <div class="cdha-process-pair-input"><input type="text" id="@o.Id("age")" value="@(p?.Age?.ToString("dd/MM/yyyy"))" class="form-control height-28" disabled /></div>
+        <label class="cdha-process-pair-label" for="@o.Id("sex")">Giới tính</label>
+        <div class="cdha-process-pair-input"><input type="text" id="@o.Id("sex")" value="@p?.Sex" class="form-control height-28" disabled /></div>
+    </div>
+    <div class="cdha-process-pair-row div-margin-top-5">
+        <label class="cdha-process-pair-label" for="@o.Id("obj")">Đối tượng</label>
+        <div class="cdha-process-pair-input"><input type="text" id="@o.Id("obj")" value="@p?.Object?.Name" class="form-control height-28" disabled /></div>
+        <label class="cdha-process-pair-label" for="@o.Id("type")">Bệnh án</label>
+        <div class="cdha-process-pair-input"><input type="text" id="@o.Id("type")" value="@Model.MedicalRecordName" class="form-control height-28" disabled /></div>
+    </div>
+</div>
+<div class="@($"{module}-right-info-div-2") cdha-process-info-col cdha-process-info-col-2">
+    <div class="cdha-process-field-row">
+        <label class="cdha-process-field-label" for="@o.Id("location")">Nơi chỉ định</label>
+        <div class="cdha-process-field-input"><input type="text" id="@o.Id("location")" value="@p?.Location?.Name" class="form-control height-28" disabled /></div>
+    </div>
+    <div class="cdha-process-field-row div-margin-top-5">
+        <label class="cdha-process-field-label" for="@o.Id("doctor")">BS chỉ định</label>
+        <div class="cdha-process-field-input"><input type="text" id="@o.Id("doctor")" value="@p?.Doctor?.Name" class="form-control height-28" disabled /></div>
+    </div>
+    <div class="cdha-process-field-row div-margin-top-5">
+        <label class="cdha-process-field-label" for="@o.Id("getSampleTime")">Giờ thực hiện</label>
+        <div class="cdha-process-field-input"><input type="text" id="@o.Id("getSampleTime")" value="@(Model.DisplayGetSampleTime?.ToString("dd/MM/yyyy HH:mm"))" class="form-control height-28" disabled /></div>
+    </div>
+    <div class="cdha-process-field-row div-margin-top-5">
+        <label class="cdha-process-field-label" for="@o.Id("returnResultTime")">Giờ trả KQ</label>
+        <div class="cdha-process-field-input"><input type="text" id="@o.Id("returnResultTime")" value="@(Model.DisplayReturnResultTime?.ToString("dd/MM/yyyy HH:mm"))" class="form-control height-28" disabled /></div>
+    </div>
+    <div class="cdha-process-field-row div-margin-top-5">
+        <label class="cdha-process-field-label" for="@o.Id(o.ReaderNameSuffix)">BS trả KQ</label>
+        <div class="cdha-process-field-input"><input type="text" id="@o.Id(o.ReaderNameSuffix)" value="@Model.ReaderName" class="form-control height-28" disabled /></div>
+    </div>
+</div>
+<div class="@($"{module}-right-info-div-3") cdha-process-info-col cdha-process-info-col-3">
+    <div class="cdha-process-field-row cdha-returnresult-multiline">
+        <label class="cdha-process-field-label" for="@o.Id("address")">Địa chỉ</label>
+        <div class="cdha-process-field-input"><textarea id="@o.Id("address")" class="form-control" disabled>@p?.Address</textarea></div>
+    </div>
+    <div class="cdha-process-field-row cdha-returnresult-multiline div-margin-top-5">
+        <label class="cdha-process-field-label" for="@o.Id("diagnostic")">Chẩn đoán</label>
+        <div class="cdha-process-field-input"><textarea id="@o.Id("diagnostic")" class="form-control" disabled>@p?.Diagnostic</textarea></div>
+    </div>
+</div>

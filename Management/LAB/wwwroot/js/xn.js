@@ -1,4 +1,4 @@
-﻿// Tool tip cho control của form
+// Tool tip cho control của form
 //$(function () {
 //    $('[data-toggle="tooltip"]').tooltip()
 //})
@@ -603,6 +603,16 @@ function Process_GetListServiceForPatient(id) {
 }
 
 
+// Chỉ gửi mã khi người dùng thay đổi giá trị đã render từ DB.
+// undefined bị JSON.stringify bỏ qua; chuỗi rỗng vẫn được gửi để xóa mã.
+function Process_GetChangedDeviceCodeBHYT(row) {
+    var input = $(row).find(".input-device-code-bhyt").get(0);
+    if (!input || input.value === input.defaultValue) {
+        return undefined;
+    }
+    return input.value;
+}
+
 function Process_SaveResult() {
     var patientId = $('#xn_process_id').val();
     if (patientId === "") {
@@ -614,7 +624,7 @@ function Process_SaveResult() {
             var returnResultTime = $('#xn_process_returnResultTime').val();
             var userReturnResult = $('#xn_process_userReturnResultXN').val();
             var DATA = [];
-            $(".process-row-result").each(function () { // Lấy value trên từng Row
+            $("#process_xn-right-service-gridview .process-row-result").each(function () { // Lấy value trên từng Row
                 var id = "";
                 var status = "";
                 var result = "";
@@ -636,7 +646,7 @@ function Process_SaveResult() {
                     validPrint = $(this).prop('checked');
                 })
 
-                DATA.push({ patientId: patientId, returnResultTime: returnResultTime, userReturnResult: userReturnResult, id: id, status: status, result: result, validPrint: validPrint });
+                DATA.push({ patientId: patientId, returnResultTime: returnResultTime, userReturnResult: userReturnResult, id: id, status: status, result: result, validPrint: validPrint, deviceCodeBHYT: Process_GetChangedDeviceCodeBHYT(this) });
             })
 
             $.ajax({
@@ -647,7 +657,9 @@ function Process_SaveResult() {
                 type: "POST",
                 success: function (result) {
                     if (result == 'True') {
-                        Process_GetListServiceForPatient(id);
+                        if ($('#xn_process_id').val() === patientId) {
+                            Process_GetListServiceForPatient(patientId);
+                        }
                     }
                     else {
                         alert("Lưu không thành công. Vui lòng kiểm tra lại!");
@@ -678,7 +690,7 @@ function Process_ValidPrint() {
             var returnResultTime = $('#xn_process_returnResultTime').val();
             var userReturnResult = $('#xn_process_userReturnResultXN').val();
             var DATA = [];
-            $(".process-row-result").each(function () { // Lấy value trên từng Row
+            $("#process_xn-right-service-gridview .process-row-result").each(function () { // Lấy value trên từng Row
                 var id = "";
                 var status = "";
                 var result = "";
@@ -700,7 +712,7 @@ function Process_ValidPrint() {
                     validPrint = $(this).prop('checked');
                 })
 
-                DATA.push({ patientId: patientId, sid: sid, returnResultTime: returnResultTime, userReturnResult: userReturnResult, id: id, status: status, result: result, validPrint: validPrint });
+                DATA.push({ patientId: patientId, sid: sid, returnResultTime: returnResultTime, userReturnResult: userReturnResult, id: id, status: status, result: result, validPrint: validPrint, deviceCodeBHYT: Process_GetChangedDeviceCodeBHYT(this) });
             })
 
             $.ajax({
@@ -863,7 +875,7 @@ function Process_SignPdf() {
         var returnResultTime = $('#xn_process_returnResultTime').val();
         var userReturnResult = $('#xn_process_userReturnResultXN').val();
         var DATA = [];
-        $(".process-row-result").each(function () { // Lấy value trên từng Row
+        $("#process_xn-right-service-gridview .process-row-result").each(function () { // Lấy value trên từng Row
             var id = "";
             var status = "";
             var result = "";
@@ -885,7 +897,7 @@ function Process_SignPdf() {
                 validPrint = $(this).prop('checked');
             })
 
-            DATA.push({ patientId: patientId, sid: sid, returnResultTime: returnResultTime, userReturnResult: userReturnResult, id: id, status: status, result: result, validPrint: validPrint });
+            DATA.push({ patientId: patientId, sid: sid, returnResultTime: returnResultTime, userReturnResult: userReturnResult, id: id, status: status, result: result, validPrint: validPrint, deviceCodeBHYT: Process_GetChangedDeviceCodeBHYT(this) });
         })
         console.log(DATA);
         $.ajax({

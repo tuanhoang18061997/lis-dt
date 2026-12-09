@@ -1,0 +1,20 @@
+@model Management.Models.ViewModels.CDHA.CdhaReturnResultViewModel
+@{ var o = Model.Options; }
+<div class="@($"{o.ModulePrefix}-right-info-title") cdha-process-section-title">DANH SÁCH BỆNH NHÂN</div>
+<div class="cdha-process-search-field">
+    <input type="text" id="@o.Id("pidorseq")" class="form-control height-28" placeholder="Tìm theo PID hoặc SEQ" />
+</div>
+<div class="div-margin-top-5 cdha-process-search-field">
+    <input type="date" id="@o.Id("timeSearchFrom")" class="form-control height-28" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+</div>
+<div class="div-margin-top-5 cdha-process-search-field">
+    <input type="date" id="@o.Id("timeSearchTo")" class="form-control height-28" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+</div>
+<div class="div-margin-top-5 cdha-process-search-actions cdha-returnresult-search-actions">
+    <button type="button" id="@o.Id("refresh")" class="btn btn-success btn-blue" onclick="@o.Action("Refresh")">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+    <button type="button" id="@o.Id("search")" class="btn btn-success btn-blue" onclick="@o.Action("Search")">
+        <i class="bi bi-search"></i> Tìm kiếm
+    </button>
+</div>

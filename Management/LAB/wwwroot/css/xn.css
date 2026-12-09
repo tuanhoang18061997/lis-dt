@@ -1,4 +1,4 @@
-﻿html {
+html {
     font-size: 12px;
 }
 
@@ -746,6 +746,32 @@ option {
 
     .xn-right-service-gridview .th-unit {
         width: 100px;
+        text-align: center;
+    }
+
+    .xn-right-service-gridview .th-device-code-bhyt {
+        width: 160px;
+        min-width: 145px;
+        text-align: center;
+    }
+
+    .xn-right-service-gridview .td-device-code-bhyt {
+        padding: 0 4px;
+        height: 25px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .xn-right-service-gridview .td-device-code-bhyt .input-device-code-bhyt {
+        width: 100%;
+        min-width: 0;
+        height: 24px;
+        padding: 0 4px;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        font-size: inherit;
+        line-height: normal;
         text-align: center;
     }
 

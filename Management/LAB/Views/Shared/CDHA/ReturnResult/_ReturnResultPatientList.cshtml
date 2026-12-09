@@ -1,0 +1,16 @@
+@model Management.Models.ViewModels.CDHA.CdhaReturnResultViewModel
+@{ var o = Model.Options; }
+<div class="list-group list-group-flush cdha-process-patient-list">
+    @foreach (var patient in Model.Patients)
+    {
+        <a href="#" class="list-group-item list-group-item-action cdha-process-patient-item"
+           data-patient-db-id="@patient.Id" onclick="@o.ActionWithId("GetPatientInfo", patient.Id); return false;">
+            <div class="list-group-item-pid-age-sex">
+                <div class="list-group-item-pid-age-sex-pid">@patient.PatientId</div>
+                <div class="list-group-item-pid-age-sex-age">@patient.Age?.ToString("dd/MM/yyyy")</div>
+                <div class="list-group-item-pid-age-sex-sex">@patient.Sex</div>
+            </div>
+            <div class="list-group-item-name">@((patient.PatientName ?? string.Empty).ToUpperInvariant())</div>
+        </a>
+    }
+</div>

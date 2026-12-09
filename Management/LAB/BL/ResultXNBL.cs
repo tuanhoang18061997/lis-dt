@@ -1,4 +1,4 @@
-﻿using Management.Models;
+using Management.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Runtime.InteropServices;
@@ -262,6 +262,14 @@ namespace Management.BL
                     if (_resultXN == null) continue;
                     _resultXN.Status = item.status;
                     _resultXN.Result = item.result;
+                    // null: caller không gửi mã hoặc người dùng không sửa ô nhập.
+                    // Chuỗi rỗng: người dùng chủ động xóa mã đã lưu.
+                    if (item.deviceCodeBHYT != null &&
+                        _resultXN.PatientId == item.patientId &&
+                        _resultXN.TestCode?.IsTestHead == false)
+                    {
+                        _resultXN.DeviceCodeBHYT = item.deviceCodeBHYT;
+                    }
                     if (isValidPrint)
                     {
                         _resultXN.ValidPrint = (item.validPrint && !string.IsNullOrEmpty(item.result)) ? true : false;

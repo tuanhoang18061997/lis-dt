@@ -1,0 +1,35 @@
+/* Shared CDHA ReturnResult responsive layer.
+   Uses .cdha-process-* layout classes. No XQ-specific selectors. */
+.cdha-returnresult-shell .cdha-process-container,
+.cdha-returnresult-shell .cdha-process-right,
+.cdha-returnresult-shell .cdha-process-workspace,
+.cdha-returnresult-shell .cdha-process-patient-info-host { min-width: 0; }
+.cdha-returnresult-shell .cdha-process-info-col { min-width:0; width:auto; float:none; padding:0; }
+.cdha-returnresult-shell .cdha-process-field-row,
+.cdha-returnresult-shell .cdha-process-pair-row { min-width:0; }
+.cdha-returnresult-shell .cdha-process-info-col input,
+.cdha-returnresult-shell .cdha-process-info-col textarea { box-sizing:border-box; min-width:0; width:100%; }
+.cdha-returnresult-shell .cdha-returnresult-multiline textarea { min-height:56px; max-height:130px; resize:vertical; }
+.cdha-returnresult-shell .cdha-returnresult-search-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.cdha-returnresult-shell .cdha-returnresult-search-actions > .btn { min-height:30px; min-width:88px; width:auto !important; flex:1 1 auto; }
+.cdha-returnresult-shell .cdha-returnresult-action-host { display:flex; flex-direction:column; align-items:stretch; gap:4px; min-height:0; }
+.cdha-returnresult-shell .cdha-returnresult-action-bar { display:flex; width:100%; min-width:0; flex-wrap:wrap; gap:5px; }
+.cdha-returnresult-shell .cdha-returnresult-action-bar .btn { min-width:104px; height:auto; min-height:32px; white-space:nowrap; }
+.cdha-returnresult-shell .cdha-returnresult-section-title { width:100%; display:flex; align-items:center; min-height:30px; margin:0; padding:0 5px; background:#dce0e0; font-weight:700; }
+.cdha-returnresult-shell .cdha-process-workspace-host > .cdha-returnresult-workspace { height:100%; min-height:0; max-width:100%; padding:0; }
+.cdha-returnresult-shell .cdha-returnresult-workspace .list-service > .table-responsive { height:auto !important; overflow:visible; }
+.cdha-returnresult-shell .cdha-returnresult-workspace .cdha-returnresult-media { width:100%; min-height:150px; }
+.cdha-returnresult-shell .cdha-returnresult-media .pacs-manual-image-section { display:none; }
+.cdha-returnresult-shell .cdha-returnresult-workspace .cdha-process-editor-card { overflow:hidden; min-width:0; }
+.cdha-returnresult-shell .cdha-returnresult-workspace textarea[readonly] { background:#f9fafb; opacity:1; color:#20242a; }
+.cdha-returnresult-shell .cdha-returnresult-placeholder { padding:18px 12px; border:1px dashed #cbd5e1; border-radius:4px; color:#64748b; background:#f8fafc; }
+@container cdha-content (max-width:640px) {
+  .cdha-returnresult-shell .cdha-returnresult-action-bar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cdha-returnresult-shell .cdha-returnresult-action-bar .btn { width:100%; min-width:0; white-space:normal; }
+}
+@container cdha-content (max-width:430px) {
+  .cdha-returnresult-shell .cdha-process-pair-row { grid-template-columns:80px minmax(0,1fr); }
+}
+@media (max-width:767px) {
+  .cdha-returnresult-shell .cdha-returnresult-search-actions .btn { min-height:36px; }
+}

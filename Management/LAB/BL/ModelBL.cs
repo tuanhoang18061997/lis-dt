@@ -1,4 +1,4 @@
-﻿using Management.Models;
+using Management.Models;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Management.BL
@@ -124,6 +124,7 @@ namespace Management.BL
         public int status { get; set; }
         public string result { get; set; }
         public bool validPrint { get; set; }
+        public string? deviceCodeBHYT { get; set; }
     }
 
     public class ResultCDHAModel

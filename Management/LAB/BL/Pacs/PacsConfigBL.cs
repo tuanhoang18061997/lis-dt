@@ -1,5 +1,8 @@
 using Management.Models;
 using Management.Models.Pacs;
+using Management.Services.Pacs;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -19,14 +22,19 @@ namespace Management.BL.Pacs
     {
         private readonly LABContext _context;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
+        private readonly IHostEnvironment _environment;
 
         // Tránh nhiều request Test Connection ghi đè/chồng log cùng lúc.
         private static readonly SemaphoreSlim _connectionLogLock = new SemaphoreSlim(1, 1);
 
-        public PacsConfigBL(LABContext context, IHttpClientFactory httpClientFactory)
+        public PacsConfigBL(LABContext context, IHttpClientFactory httpClientFactory,
+                            IConfiguration configuration, IHostEnvironment environment)
         {
             _context = context;
             _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
+            _environment = environment;
         }
 
         public async Task<List<PacsConfig>> GetAllAsync()
@@ -328,6 +336,14 @@ namespace Management.BL.Pacs
 
         private async Task<object> TestConnectionAsync(PacsConfig config, string requestId)
         {
+            // Verify both HTTP and DICOM diagnostic targets BEFORE any network request.
+            PacsEndpointPolicy.ValidateOrthancBaseUrl(
+                _configuration, _environment, config.BaseUrl);
+            string dicomHost = string.IsNullOrWhiteSpace(config.DicomHost)
+                ? GetHostFromBaseUrl(config.BaseUrl) : config.DicomHost.Trim();
+            PacsEndpointPolicy.ValidateDicomEndpointIfLocal(
+                _configuration, _environment, dicomHost, config.DicomPort ?? 4242);
+
             var checkedAt = DateTime.Now;
 
             await WriteConnectionLogAsync(

@@ -1,4 +1,4 @@
-﻿(function (window, $) {
+(function (window, $) {
 
     'use strict';
 
@@ -265,8 +265,8 @@
     function observePatientList() {
 
         var host =
-            document.getElementById(
-                'process_listPatient'
+            document.querySelector(
+                '.cdha-process-patient-list-host'
             );
 
         if (!host) {

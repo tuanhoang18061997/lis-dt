@@ -1,4 +1,4 @@
-﻿// Tool tip cho control của form
+// Tool tip cho control của form
 //$(function () {
 //    $('[data-toggle="tooltip"]').tooltip()
 //})
@@ -1376,97 +1376,162 @@ function isProbablyBase64(s) {
 
 //***************************************************************************************** Return Result
 
+// ReturnResult context: prevent stale patient/service responses from replacing
+// a different patient's read-only report or PACS thumbnails.
+var _rrListRequest = null;
+var _rrPatientRequest = null;
+var _rrServiceRequest = null;
+var _rrDescriptionRequest = null;
+var _rrContextToken = 0;
+var _rrSelectedPatientId = '';
+
+function ReturnResult_AbortPendingRequests() {
+    [_rrListRequest, _rrPatientRequest, _rrServiceRequest, _rrDescriptionRequest].forEach(function (request) {
+        if (request && request.readyState !== 4) {
+            try { request.abort(); } catch (_) { }
+        }
+    });
+    _rrListRequest = null;
+    _rrPatientRequest = null;
+    _rrServiceRequest = null;
+    _rrDescriptionRequest = null;
+}
+
+function ReturnResult_ClearPacsContext() {
+    if (window.PacsDock) {
+        if (typeof PacsDock.close === 'function') PacsDock.close();
+        if (typeof PacsDock.clearMediaPanel === 'function') PacsDock.clearMediaPanel();
+    }
+}
+
+function ReturnResult_DestroyEditor() {
+    if (window.CKEDITOR && CKEDITOR.instances['xq_returnresult_description']) {
+        CKEDITOR.instances['xq_returnresult_description'].destroy(true);
+    }
+}
+
 function ReturnResult_Refresh() {
-    $.ajax({
-        url: "/XQ_ReturnResult/Refresh/",
-        type: "GET",
-        dataType: "html",
-        cache: false,
+    _rrContextToken++;
+    _rrSelectedPatientId = '';
+    ReturnResult_AbortPendingRequests();
+    ReturnResult_ClearPacsContext();
+    var token = _rrContextToken;
+    _rrListRequest = $.ajax({
+        url: '/XQ_ReturnResult/Refresh/',
+        type: 'GET', dataType: 'html', cache: false,
         success: function (result) {
+            if (token !== _rrContextToken) return;
             var date = new Date();
-            var today = date.getFullYear() + "-" + ("0" + (date.getMonth() + 1)).slice(-2) + "-" + ("0" + date.getDate()).slice(-2);
-            $("#returnresult_listPatient").html(result);
-            $("#xq_getsample_timeSearchFrom").val(today);
-            $("#xq_getsample_timeSearchTo").val(today);
+            var today = date.getFullYear() + '-' + ('0' + (date.getMonth() + 1)).slice(-2) + '-' + ('0' + date.getDate()).slice(-2);
+            $('#returnresult_listPatient').html(result);
+            $('#xq_returnresult_timeSearchFrom').val(today);
+            $('#xq_returnresult_timeSearchTo').val(today);
             ReturnResult_ResetInput();
             ReturnResult_Get_Count();
         },
-        error: function () {
-            $("#returnresult_listPatient").empty();
+        error: function (xhr, status) {
+            if (status !== 'abort' && token === _rrContextToken) $('#returnresult_listPatient').empty();
         }
     });
 }
 
 function ReturnResult_Search() {
-    var xq_getsample_pidorseq = $("#xq_returnresult_pidorseq").val();
-    var timeSearchFrom = $("#xq_returnresult_timeSearchFrom").val();
-    var timeSearchTo = $("#xq_returnresult_timeSearchTo").val();
-    $.ajax({
-        url: "/XQ_ReturnResult/Search?" + "pidorseq=" + xq_getsample_pidorseq + "&timeSearchFrom=" + timeSearchFrom + "&timeSearchTo=" + timeSearchTo,
-        type: "GET",
-        dataType: "html",
-        cache: false,
+    _rrContextToken++;
+    _rrSelectedPatientId = '';
+    ReturnResult_AbortPendingRequests();
+    ReturnResult_ClearPacsContext();
+    ReturnResult_ResetInput(false);
+
+    var pidorseq = $('#xq_returnresult_pidorseq').val();
+    var timeSearchFrom = $('#xq_returnresult_timeSearchFrom').val();
+    var timeSearchTo = $('#xq_returnresult_timeSearchTo').val();
+    var token = _rrContextToken;
+    _rrListRequest = $.ajax({
+        url: '/XQ_ReturnResult/Search',
+        type: 'GET', dataType: 'html', cache: false,
+        data: { pidorseq: pidorseq, timeSearchFrom: timeSearchFrom, timeSearchTo: timeSearchTo },
         success: function (result) {
-            $("#returnresult_listPatient").html(result);
+            if (token === _rrContextToken) $('#returnresult_listPatient').html(result);
         },
-        error: function () {
-            $("#returnresult_listPatient").empty();
+        error: function (xhr, status) {
+            if (status !== 'abort' && token === _rrContextToken) $('#returnresult_listPatient').empty();
         }
     });
 }
-function ReturnResult_ResetInput() {
-    $("#xq_returnresult_pidorseq").val('');
-    $('#xq_returnresult_id').val('');
-    $('#xq_returnresult_patientId').val('');
-    $('#xq_returnresult_seq').val('');
-    $('#xq_returnresult_sid').val('');
-    $('#xq_returnresult_patientName').val('');
-    $('#xq_returnresult_age').val('');
-    $('#xq_returnresult_sex').val('');
-    $('#xq_returnresult_obj').val('');
-    $('#xq_returnresult_type').val('');
-    $('#xq_returnresult_location').val('');
-    $('#xq_returnresult_doctor').val('');
-    $('#xq_returnresult_getSampleTime').val('');
-    $('#xq_returnresult_returnResultTime').val('');
-    $('#xq_returnresult_location').val('');
-    $('#xq_returnresult_doctor').val('');
-    $('#xq_returnresult_userReturnResultXQ').val('');
-    $('#xq_returnresult_address').val('');
-    $('#xq_returnresult_diagnostic').val('');
-    $('#tbody-gridview-service').empty();
+
+function ReturnResult_ResetInput(clearSearch) {
+    if (clearSearch !== false) $('#xq_returnresult_pidorseq').val('');
+    $('#returnresult_patientInfo').find('input, textarea').val('');
+    ReturnResult_DestroyEditor();
+    $('#returnresult_xq-right-service-gridview').html(
+        '<div class="cdha-returnresult-placeholder">Chọn bệnh nhân để xem kết quả và ảnh PACS.</div>'
+    );
 }
 
 function ReturnResult_GetPatientInfo(id) {
-    $.ajax({
-        url: "/XQ_ReturnResult/GetPatientInfo?id=" + id,
-        type: "GET",
-        dataType: "html",
-        cache: false,
+    var patientId = String(id || '');
+    if (!patientId) return;
+
+    _rrContextToken++;
+    var token = _rrContextToken;
+    _rrSelectedPatientId = patientId;
+    ReturnResult_AbortPendingRequests();
+    ReturnResult_ClearPacsContext();
+    ReturnResult_DestroyEditor();
+    $('#returnresult_patientInfo').find('input, textarea').val('');
+    $('#returnresult_xq-right-service-gridview').html(
+        '<div class="cdha-returnresult-placeholder">Đang tải dịch vụ và kết quả...</div>'
+    );
+
+    _rrPatientRequest = $.ajax({
+        url: '/XQ_ReturnResult/GetPatientInfo',
+        type: 'GET', dataType: 'html', cache: false,
+        data: { id: id },
         success: function (result) {
-            $("#returnresult_patientInfo").html(result);
-            ReturnResult_GetListServiceForPatient(id);
+            if (token !== _rrContextToken || patientId !== _rrSelectedPatientId) return;
+            $('#returnresult_patientInfo').html(result);
+            ReturnResult_GetListServiceForPatient(id, token);
         },
-        error: function () {
-            $("#returnresult_patientInfo").empty();
-            $('#tbody-gridview-service').empty();
+        error: function (xhr, status) {
+            if (status === 'abort' || token !== _rrContextToken) return;
+            $('#returnresult_patientInfo').empty();
+            $('#returnresult_xq-right-service-gridview').html(
+                '<div class="cdha-returnresult-placeholder">Không tải được thông tin bệnh nhân.</div>'
+            );
         }
     });
 }
 
-function ReturnResult_GetListServiceForPatient(id) {
-    $.ajax({
-        url: "/XQ_ReturnResult/GetServiceForPatient?patientId=" + id,
-        type: "GET",
-        dataType: "html",
-        cache: false,
+function ReturnResult_GetListServiceForPatient(id, expectedToken) {
+    var token = expectedToken === undefined ? _rrContextToken : expectedToken;
+    var patientId = String(id || '');
+    if (_rrServiceRequest && _rrServiceRequest.readyState !== 4) {
+        _rrServiceRequest.abort();
+    }
+
+    _rrServiceRequest = $.ajax({
+        url: '/XQ_ReturnResult/GetServiceForPatient',
+        type: 'GET', dataType: 'html', cache: false,
+        data: { patientId: id },
         success: function (result) {
-            $("#returnresult_xq-right-service-gridview").html(result);
+            if (token !== _rrContextToken || patientId !== _rrSelectedPatientId) return;
+            $('#returnresult_xq-right-service-gridview').html(result);
         },
-        error: function () {
-            $('#tbody-gridview-service').empty();
+        error: function (xhr, status) {
+            if (status === 'abort' || token !== _rrContextToken) return;
+            $('#returnresult_xq-right-service-gridview').html(
+                '<div class="cdha-returnresult-placeholder">Không tải được danh sách dịch vụ.</div>'
+            );
         }
     });
+}
+
+function ReturnResult_ViewPacs() {
+    if (!window.PacsDock || typeof PacsDock.openSelected !== 'function') {
+        alert('PACS Viewer chưa được khởi tạo.');
+        return;
+    }
+    PacsDock.openSelected();
 }
 
 function ReturnResult_Invalid() {
@@ -1578,35 +1643,52 @@ function ReturnResult_Print() {
 }
 
 function ReturnResult_CheckedBoxOnRow(id) {
-    $(".row-service").each(function () { // Lấy value trên từng Row
-        $(this).find(".form-check-input").each(function () {
-            var value = $(this).val();
-            if (value == id) {
-                $(this).prop("checked", true);
-                ReturnResult_LoadImageForService(id);
-            }
-            else {
-                $(this).prop("checked", false);
-            }
-        })
+    var resultId = String(id || '');
+    if (!resultId) return;
 
-    })
+    $('#returnresult_xq-right-service-gridview .row-service').each(function () {
+        var $row = $(this);
+        var $check = $row.find('.form-check-input');
+        var selected = String($check.val()) === resultId;
+        $check.prop('checked', selected);
+        $row.toggleClass('active', selected);
+    });
+
+    if (window.PacsDock && typeof PacsDock.loadThumbnails === 'function') {
+        PacsDock.loadThumbnails(resultId);
+    }
+    ReturnResult_LoadImageForService(id);
 }
 
 function ReturnResult_LoadImageForService(id) {
-    CKEDITOR.instances["xq_returnresult_description"].setData("");
-    $("#xq_returnresult_result").val("");
-    $("#xq_returnresult_suggest").val("");
-    $.ajax({
-        url: "/XQ_ReturnResult/Get_Description_Result_Suggest_ForService?id=" + id,
-        type: 'GET',
-        dataType: 'json',
+    var requestedId = String(id || '');
+    var token = _rrContextToken;
+    if (_rrDescriptionRequest && _rrDescriptionRequest.readyState !== 4) {
+        _rrDescriptionRequest.abort();
+    }
+
+    var editor = window.CKEDITOR && CKEDITOR.instances['xq_returnresult_description'];
+    if (editor) editor.setData('');
+    $('#xq_returnresult_result, #xq_returnresult_suggest').val('');
+
+    _rrDescriptionRequest = $.ajax({
+        url: '/XQ_ReturnResult/Get_Description_Result_Suggest_ForService',
+        type: 'GET', dataType: 'json', cache: false,
+        data: { id: id },
         success: function (response) {
-            $.each(response, function (key, value) {
-                CKEDITOR.instances["xq_returnresult_description"].setData(value.description);
-                $("#xq_returnresult_result").val(value.result);
-                $("#xq_returnresult_suggest").val(value.suggest);
+            if (token !== _rrContextToken) return;
+            var $checked = $('#returnresult_xq-right-service-gridview .row-service .form-check-input:checked');
+            if ($checked.length !== 1 || String($checked.val()) !== requestedId) return;
+
+            $.each(response || [], function (key, value) {
+                var currentEditor = window.CKEDITOR && CKEDITOR.instances['xq_returnresult_description'];
+                if (currentEditor) currentEditor.setData(value.description || '');
+                $('#xq_returnresult_result').val(value.result || '');
+                $('#xq_returnresult_suggest').val(value.suggest || '');
             });
+        },
+        error: function (xhr, status) {
+            if (status !== 'abort') console.warn('[ReturnResult] Không tải được nội dung kết quả.');
         }
     });
 }
